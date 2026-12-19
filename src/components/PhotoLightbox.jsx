@@ -1,64 +1,70 @@
-import { useEffect } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { FavoriteButton } from "./Favorites.jsx";
+import Icon from "./Icon.jsx";
 import PhotoImage from "./PhotoImage.jsx";
 import { getLightboxNavigation } from "../lib/lightbox.js";
+import { getHeroCaption, albumNote } from "../lib/heroCaption.js";
+import { albumUrl } from "../lib/routes.js";
+import useSwipe from "../lib/useSwipe.js";
 
-export default function PhotoLightbox({ photo, photos = [photo], onClose, onSelectPhoto }) {
+export default function PhotoLightbox({ photo: initial, photos, onClose }) {
+  const dialog = useRef(null);
+  const [photo, setPhoto] = useState(initial);
+  const [details, setDetails] = useState(false);
   const { currentIndex, total, previous, next } = getLightboxNavigation(photos, photo);
-  const canNavigate = total > 1;
+  const { title, location } = getHeroCaption(photo);
+  const subtitle = location || (!title.startsWith(photo.albumTitle) && photo.albumTitle);
+  const description = photo.description || albumNote(photo.albumDescription, photo.albumTitle);
+  const swipe = useSwipe(() => setPhoto(previous), () => setPhoto(next));
+  const album = photo.album || photo.category;
 
-  useEffect(() => {
-    function handleKeyDown(event) {
-      if (event.key === "Escape") {
-        onClose();
-      }
-      if (event.key === "ArrowLeft" && canNavigate) {
-        onSelectPhoto(previous);
-      }
-      if (event.key === "ArrowRight" && canNavigate) {
-        onSelectPhoto(next);
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [canNavigate, next, onClose, onSelectPhoto, previous]);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
 
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={photo.title}>
-      <button className="lightbox-backdrop" onClick={onClose} aria-label="关闭照片详情" />
-      <article className="lightbox-panel">
-        <button className="close-button" onClick={onClose}>
-          关闭
-        </button>
-        {canNavigate ? (
-          <>
-            <button className="lightbox-nav lightbox-nav-previous" onClick={() => onSelectPhoto(previous)} aria-label="上一张照片">
-              ‹
-            </button>
-            <button className="lightbox-nav lightbox-nav-next" onClick={() => onSelectPhoto(next)} aria-label="下一张照片">
-              ›
-            </button>
-          </>
-        ) : null}
-        <PhotoImage photo={photo} />
-        <div className="lightbox-copy">
-          <p className="lightbox-count">{currentIndex + 1} / {total}</p>
-          <p className="eyebrow">{photo.albumTitle || photo.category}</p>
-          <h2>{photo.title}</h2>
-          {photo.topics?.length ? <p className="topic-list">{photo.topics.join(" / ")}</p> : null}
-          {photo.description || photo.albumDescription ? <p>{photo.description || photo.albumDescription}</p> : null}
-          <dl>
-            <div>
-              <dt>年份</dt>
-              <dd>{photo.year || "未知"}</dd>
-            </div>
-            <div>
-              <dt>地点</dt>
-              <dd>{photo.location || "未标注"}</dd>
-            </div>
-          </dl>
+    <dialog className="lightbox" ref={dialog} aria-label="查看大图" onCancel={onClose}
+      onKeyDown={event => {
+        if (event.key === "ArrowLeft") setPhoto(previous);
+        if (event.key === "ArrowRight") setPhoto(next);
+      }}>
+      <div className="viewer-tools">
+        <Icon name="film" />
+        <span className="viewer-count" aria-live="polite" aria-atomic="true">
+          <span className="sr-only">{title}，</span>{String(currentIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        </span>
+        <button className="icon-button" aria-label="照片信息" title="照片信息" aria-expanded={details}
+          aria-controls="details" onClick={() => setDetails(!details)}><Icon name="info" /></button>
+        <FavoriteButton photo={photo} />
+        <button className="icon-button" aria-label="关闭大图" title="关闭大图" onClick={onClose}><Icon name="close" /></button>
+      </div>
+      <div className="lightbox-panel" {...swipe} onClick={event => {
+        if (event.target === event.currentTarget) onClose();
+      }}>
+        <PhotoImage photo={photo} eager />
+      </div>
+      <div className="viewer-bar">
+        {total > 1 && <button className="round-button" onClick={() => setPhoto(previous)}
+          aria-label="上一张照片"><Icon name="left" /></button>}
+        <div>
+          <h2>{title}</h2>
+          <p>{[subtitle, photo.year].filter(Boolean).join("　/　")}</p>
         </div>
-      </article>
-    </div>
+        {total > 1 && <button className="round-button" onClick={() => setPhoto(next)}
+          aria-label="下一张照片"><Icon name="right" /></button>}
+      </div>
+      <div id="details" className="lightbox-copy" hidden={!details} tabIndex={details ? 0 : undefined}
+        role="region" aria-label="照片信息">
+        {description && <p>{description}</p>}
+        <div className="viewer-meta">
+          {album && <a href={albumUrl(album)} onClick={onClose}>相册 · {photo.albumTitle || album}<Icon name="diagonal" /></a>}
+          {photo.topics?.map(topic => <a href={"#/portfolio/topic/" + encodeURIComponent(topic)}
+            key={topic} onClick={onClose}>{topic}</a>)}
+          {photo.width && photo.height && <span>{photo.width} × {photo.height} px</span>}
+        </div>
+      </div>
+    </dialog>
   );
 }

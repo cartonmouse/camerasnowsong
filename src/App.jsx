@@ -1,52 +1,87 @@
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import PhotoLightbox from "./components/PhotoLightbox.jsx";
 import Home from "./pages/Home.jsx";
 import Portfolio from "./pages/Portfolio.jsx";
 import About from "./pages/About.jsx";
-import photos from "./data/photos.json";
+import Search from "./pages/Search.jsx";
+import Saved from "./pages/Saved.jsx";
+import { FavoritesProvider } from "./components/Favorites.jsx";
+import records from "./data/photos.json";
+import { withAlbumNumbers } from "./lib/heroCaption.js";
+import { readRoute } from "./lib/routes.js";
+
+const photos = withAlbumNumbers(records);
+const titles = { home: "个人摄影作品集", portfolio: "作品", about: "关于", search: "搜索作品", favorites: "我的收藏" };
 
 export default function App() {
-  const [page, setPage] = useState("home");
-  const [lightboxState, setLightboxState] = useState(null);
+  const [route, setRoute] = useState(readRoute);
+  const [lightbox, setLightbox] = useState(null);
+  const [query, setQuery] = useState("");
+  const [compact, setCompact] = useState(true);
+  const previous = useRef(null);
+  const { page, filter, view } = route;
 
-  function navigate(nextPage) {
-    setPage(nextPage);
-    setLightboxState(null);
+  function search(value) {
+    setQuery(value);
+    if (page !== "search") window.location.hash = "#/search";
+    window.scrollTo(0, 0);
   }
 
-  function openLightbox(photo, contextPhotos) {
-    setLightboxState({
-      photo,
-      photos: contextPhotos?.length ? contextPhotos : [photo]
-    });
+  useEffect(() => {
+    function navigate() {
+      setLightbox(null);
+      const destination = readRoute();
+      if (destination.page !== "search") setQuery("");
+      setRoute(destination);
+    }
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+
+  useLayoutEffect(() => {
+    const label = filter && filter !== "all" ? filter : titles[page];
+    document.title = page === "home" ? "镜头手记 · 个人摄影作品集" : label + " · 镜头手记";
+    const last = previous.current;
+    previous.current = route;
+    if (last === route) return;
+    if (page === "search") document.querySelector("input[type=search]")?.focus({ preventScroll: true });
+    if (!last) return;
+    if (page === "portfolio" && last.page === page) {
+      if (view === "album" && last.view === view && filter === "all") {
+        const card = Array.from(document.querySelectorAll(".album-card")).find(link => link.dataset.album === last.filter);
+        if (card) {
+          card.focus({ preventScroll: true });
+          card.scrollIntoView({ block: "nearest" });
+          return;
+        }
+      }
+    }
+    window.scrollTo(0, 0);
+    if (page !== "search") document.querySelector("main")?.focus({ preventScroll: true });
+  }, [route, page, filter, view]);
+
+  function openLightbox(photo, context) {
+    setLightbox({ photo, photos: context });
   }
 
-  function showLightboxPhoto(photo) {
-    setLightboxState((current) => ({
-      photo,
-      photos: current?.photos?.length ? current.photos : [photo]
-    }));
-  }
+  const gallery = { photos, onSelectPhoto: openLightbox, compact, onCompact: setCompact };
 
   return (
-    <>
-      <Header currentPage={page} onNavigate={navigate} />
-      {page === "home" ? (
-        <Home photos={photos} onNavigate={navigate} onSelectPhoto={openLightbox} />
-      ) : null}
-      {page === "portfolio" ? <Portfolio photos={photos} onSelectPhoto={openLightbox} /> : null}
-      {page === "about" ? <About /> : null}
+    <FavoritesProvider>
+      <a className="skip-link" href="#content" onClick={event => {
+        event.preventDefault();
+        document.querySelector("main")?.focus();
+      }}>跳到正文</a>
+      <Header page={page} view={view} query={query} onQuery={search} />
+      {(page === "home" || view === "topic") && <Home {...gallery} filter={filter} />}
+      {view === "album" && <Portfolio {...gallery} filter={filter} />}
+      {page === "favorites" && <Saved {...gallery} />}
+      {page === "about" && <About photos={photos} />}
+      {page === "search" && <Search {...gallery} query={query} onQuery={search} />}
       <Footer />
-      {lightboxState ? (
-        <PhotoLightbox
-          photo={lightboxState.photo}
-          photos={lightboxState.photos}
-          onClose={() => setLightboxState(null)}
-          onSelectPhoto={showLightboxPhoto}
-        />
-      ) : null}
-    </>
+      {lightbox && <PhotoLightbox {...lightbox} onClose={() => setLightbox(null)} />}
+    </FavoritesProvider>
   );
 }
