@@ -21,7 +21,7 @@ const views = { albums: "全部相册", home: "首页精选", hidden: "已隐藏
 
 function Brand() {
   return <a className="brand" href={homepage} target="_blank" rel="noopener">
-    <img width="36" height="36" alt="" src={homepage + "mark.svg"} />镜头手记
+    <img width="36" height="36" alt="" src={homepage + "journal-mark.svg"} />镜头手记
   </a>;
 }
 
