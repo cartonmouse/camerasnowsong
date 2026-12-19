@@ -31,11 +31,17 @@ export function getAlbums(photos) {
   return [...albums.values()];
 }
 
+export function getAlbumCover(images) {
+  return images.find(photo => photo.isAlbumCover) ||
+    images.find(photo => photo.star && photo.width > photo.height) || images[0];
+}
+
 export function getAlbumDetails(photos, albumId) {
   return getAlbums(photos).find((album) => album.id === albumId) || null;
 }
 
-export function getFeaturedPhotos(photos) {
+export function getFeaturedPhotos(records) {
+  const photos = records.filter(photo => !photo.hidden);
   const starred = photos.filter((photo) => photo.star && !photo.homeHidden);
   if (starred.length > 0) {
     const limit = photos.find((photo) => Number.isInteger(photo.homeLimit))?.homeLimit || 12;

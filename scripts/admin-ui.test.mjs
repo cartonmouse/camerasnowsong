@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const adminScript = await readFile("admin/admin.js", "utf8");
-const adminHtml = await readFile("admin/index.html", "utf8");
+const adminHtml = await readFile("admin/local.html", "utf8");
 const adminCss = await readFile("admin/admin.css", "utf8");
 
 assert.match(adminScript, /正在保存相册信息/);

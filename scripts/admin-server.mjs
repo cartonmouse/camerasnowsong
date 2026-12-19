@@ -16,7 +16,7 @@ const defaultProjectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.u
 const maxBodyBytes = 1024 * 1024;
 
 const staticAssets = new Map([
-  ["/admin", { contentType: "text/html; charset=utf-8", fileName: "index.html" }],
+  ["/admin", { contentType: "text/html; charset=utf-8", fileName: "local.html" }],
   ["/admin/admin.css", { contentType: "text/css; charset=utf-8", fileName: "admin.css" }],
   ["/admin/admin.js", { contentType: "text/javascript; charset=utf-8", fileName: "admin.js" }]
 ]);
