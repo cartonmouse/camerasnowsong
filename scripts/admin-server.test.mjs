@@ -17,7 +17,7 @@ try {
   await mkdir(path.join(tempRoot, "src", "data"), { recursive: true });
   await mkdir(path.join(tempRoot, "admin"), { recursive: true });
   await writeFile(path.join(photosRoot, albumId, "IMG_0001.webp"), validWebp);
-  await writeFile(path.join(tempRoot, "admin", "index.html"), "<title>照片相册管理</title>", "utf8");
+  await writeFile(path.join(tempRoot, "admin", "local.html"), "<title>照片相册管理</title>", "utf8");
   await writeFile(path.join(tempRoot, "admin", "admin.css"), "body { color: #25231f; }", "utf8");
   await writeFile(path.join(tempRoot, "admin", "admin.js"), "console.log('admin page');", "utf8");
 
