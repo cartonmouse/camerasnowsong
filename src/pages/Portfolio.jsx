@@ -37,7 +37,7 @@ export default function Portfolio({ photos, onSelectPhoto, filter, ...layout }) 
               images.find(photo => photo.star && photo.width > photo.height) || images[0];
             return (
               <a className="album-card" href={albumUrl(album.id)} key={album.id} data-album={album.id}>
-                <PhotoImage photo={cover} variant="thumb" sizes="auto" decorative />
+                <PhotoImage photo={cover} variant="album" sizes="auto" decorative />
                 <span className="photo-meta">
                   <strong>{album.title}</strong>
                   <small>{[...album.topics, `${album.photoCount} 张照片`].join(" · ")}</small>
