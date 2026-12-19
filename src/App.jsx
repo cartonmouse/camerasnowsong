@@ -8,6 +8,7 @@ import About from "./pages/About.jsx";
 import Search from "./pages/Search.jsx";
 import Saved from "./pages/Saved.jsx";
 import { FavoritesProvider } from "./components/Favorites.jsx";
+import { favoritesEnabled } from "./lib/features.js";
 import { readRoute } from "./lib/routes.js";
 
 const titles = { home: "个人摄影作品集", portfolio: "作品", about: "关于", search: "搜索作品", favorites: "我的收藏" };
@@ -65,8 +66,8 @@ export default function App({ photos }) {
 
   const gallery = { photos, onSelectPhoto: openLightbox, compact, onCompact: setCompact };
 
-  return (
-    <FavoritesProvider>
+  const content = (
+    <>
       <a className="skip-link" href="#content" onClick={event => {
         event.preventDefault();
         document.querySelector("main")?.focus();
@@ -74,11 +75,12 @@ export default function App({ photos }) {
       <Header page={page} view={view} query={query} onQuery={search} />
       {(page === "home" || view === "topic") && <Home {...gallery} filter={filter} />}
       {view === "album" && <Portfolio {...gallery} filter={filter} />}
-      {page === "favorites" && <Saved {...gallery} />}
+      {favoritesEnabled && page === "favorites" && <Saved {...gallery} />}
       {page === "about" && <About photos={photos} />}
       {page === "search" && <Search {...gallery} query={query} onQuery={search} />}
       <Footer />
       {lightbox && <PhotoLightbox {...lightbox} onClose={() => setLightbox(null)} />}
-    </FavoritesProvider>
+    </>
   );
+  return favoritesEnabled ? <FavoritesProvider>{content}</FavoritesProvider> : content;
 }
