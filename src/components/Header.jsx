@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { favoritesEnabled } from "../lib/features.js";
 import Icon from "./Icon.jsx";
 import { Signature } from "./Journal.jsx";
 
@@ -65,10 +66,12 @@ export default function Header({ page, view, query, onQuery }) {
           {query ? <button className="icon-button" aria-label="清空搜索" onClick={clear}><Icon name="close" /></button>
             : <kbd aria-hidden="true">/</kbd>}
         </div>
-        <a className="saved-link" href="#/favorites" aria-label="我的收藏"
-          aria-current={page === "favorites" ? "page" : undefined}>
-          <Icon name="heart" /><span>我的收藏</span>
-        </a>
+        {favoritesEnabled && (
+          <a className="saved-link" href="#/favorites" aria-label="我的收藏"
+            aria-current={page === "favorites" ? "page" : undefined}>
+            <Icon name="heart" /><span>我的收藏</span>
+          </a>
+        )}
       </div>
     </header>
   );
