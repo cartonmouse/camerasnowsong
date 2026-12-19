@@ -8,14 +8,11 @@ import About from "./pages/About.jsx";
 import Search from "./pages/Search.jsx";
 import Saved from "./pages/Saved.jsx";
 import { FavoritesProvider } from "./components/Favorites.jsx";
-import records from "./data/photos.json";
-import { withAlbumNumbers } from "./lib/heroCaption.js";
 import { readRoute } from "./lib/routes.js";
 
-const photos = withAlbumNumbers(records);
 const titles = { home: "个人摄影作品集", portfolio: "作品", about: "关于", search: "搜索作品", favorites: "我的收藏" };
 
-export default function App() {
+export default function App({ photos }) {
   const [route, setRoute] = useState(readRoute);
   const [lightbox, setLightbox] = useState(null);
   const [query, setQuery] = useState("");
