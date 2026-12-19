@@ -40,7 +40,7 @@ export default function Hero({ photos, onSelect }) {
       </button>
       <div className="hero-copy">
         <div className="kicker">
-          <Icon name="film" />精选封面
+          <Icon name="film" /><span className="cover-label">精选封面</span>
           {total > 1 && <span className="counter" role="img" aria-label={`第 ${index + 1} 张，共 ${total} 张`}>
             {String(index + 1).padStart(2, "0")}
             <span className="track"><span style={{ width: (index + 1) / total * 100 + "%" }} /></span>

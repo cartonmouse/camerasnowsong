@@ -20,8 +20,12 @@ export default function Header({ page, view, query, onQuery }) {
       if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey || event.isComposing ||
           event.target.closest("input, textarea, select, [contenteditable], dialog")) return;
       event.preventDefault();
-      input.current.focus();
-      input.current.select();
+      if (!input.current.offsetWidth) {
+        window.location.hash = "#/search";
+      } else {
+        input.current.focus();
+        input.current.select();
+      }
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
@@ -37,10 +41,15 @@ export default function Header({ page, view, query, onQuery }) {
       <div className="shell masthead">
         <Signature />
         <nav aria-label="主导航">
-          <a href="#/" aria-current={gallery ? "page" : undefined}>作品图库</a>
+          <a href="#/" aria-current={gallery ? "page" : undefined}>作品<span>图库</span></a>
           <a href="#/portfolio" aria-current={view === "album" ? "page" : undefined}>相册</a>
           <a href="#/about" aria-current={page === "about" ? "page" : undefined}>关于</a>
         </nav>
+        <a className="open-search" href="#/search" aria-label="搜索作品"
+          aria-current={page === "search" ? "page" : undefined}
+          onClick={() => input.current.focus()}>
+          <Icon name="search" />
+        </a>
         <div className="search-field" role="search">
           <Icon name="search" />
           <input ref={input} type="search" value={query} autoComplete="off"

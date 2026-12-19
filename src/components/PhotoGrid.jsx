@@ -30,35 +30,70 @@ export default function PhotoGrid({ photos, compact = false, onSelect }) {
     return () => observer.disconnect();
   }, [photos.length]);
 
+  const narrow = width > 0 && width < 560;
+  const paired = narrow && compact && photos.length > 1;
+
+  // 让浏览器按原顺序把下一张照片放入较短的一列。卡片高度包含原比例图片、图注和间距。
+  useLayoutEffect(() => {
+    if (!paired) return;
+    const element = grid.current;
+    const step = 4;
+    const observer = new ResizeObserver(entries => {
+      for (const { target, borderBoxSize } of entries) {
+        const height = borderBoxSize?.[0]?.blockSize ?? target.offsetHeight;
+        target.style.setProperty("--rows", Math.ceil(height / step));
+      }
+    });
+    element.style.gridAutoRows = step + "px";
+    for (const card of element.children) observer.observe(card);
+    return () => {
+      observer.disconnect();
+      element.style.removeProperty("grid-auto-rows");
+    };
+  }, [paired, photos]);
+
   if (!photos.length) {
     return <p className="empty-state">目前还没有照片。<a href="#/portfolio">浏览相册</a></p>;
+  }
+
+  // 等首次测量完成再分组，避免同一组缩略图先后按两种尺寸加载。
+  if (!width) return <div ref={grid} className="photo-grid" />;
+
+  function renderPhoto(photo) {
+    const { title, location } = getHeroCaption(photo);
+    const label = location || (title.startsWith(photo.albumTitle) ? photo.topics?.[0] : photo.albumTitle);
+    const caption = [label, photo.year].filter(Boolean).join(" · ");
+    return (
+      <div className="photo-item" key={photo.id}
+        style={photos.length === 1 && photo.height ? { "--single-width": (photo.width / photo.height) * 68 + "svh" } : undefined}>
+        <button className="photo-card" onClick={() => onSelect(photo, photos)}
+          aria-label={`查看照片，${title} ${caption}`}>
+          <PhotoImage photo={photo} variant="thumb" sizes="auto" decorative />
+          <span className="photo-meta">
+            <strong title={title}>{title}</strong>
+            <small title={caption}>
+              {label && photo.year && <span>{label} · </span>}{photo.year || label}
+            </small>
+          </span>
+        </button>
+        <FavoriteButton photo={photo} />
+      </div>
+    );
+  }
+
+  if (narrow) {
+    return (
+      <div ref={grid} className={paired ? "photo-grid paired" : "photo-grid"}>
+        {photos.map(renderPhoto)}
+      </div>
+    );
   }
 
   return (
     <div ref={grid} className={compact ? "photo-grid compact" : "photo-grid"}>
       {layoutRows(photos, width, compact).map(({ row, columns, fraction }) => (
         <div className="photo-row" key={row[0].id} style={{ gridTemplateColumns: columns, "--row-fraction": fraction }}>
-          {row.map(photo => {
-            const { title, location } = getHeroCaption(photo);
-            const label = location || (title.startsWith(photo.albumTitle) ? photo.topics?.[0] : photo.albumTitle);
-            const caption = [label, photo.year].filter(Boolean).join(" · ");
-            return (
-              <div className="photo-item" key={photo.id}
-                style={photos.length === 1 && photo.height ? { "--single-width": (photo.width / photo.height) * 68 + "svh" } : undefined}>
-                <button className="photo-card" onClick={() => onSelect(photo, photos)}
-                  aria-label={`查看照片，${title} ${caption}`}>
-                  <PhotoImage photo={photo} variant="thumb" sizes="auto" decorative />
-                  <span className="photo-meta">
-                    <strong title={title}>{title}</strong>
-                    <small title={caption}>
-                      {label && photo.year && <span>{label} · </span>}{photo.year || label}
-                    </small>
-                  </span>
-                </button>
-                <FavoriteButton photo={photo} />
-              </div>
-            );
-          })}
+          {row.map(renderPhoto)}
         </div>
       ))}
     </div>
