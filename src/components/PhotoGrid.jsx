@@ -39,14 +39,23 @@ export default function PhotoGrid({ photos, compact = false, onSelect }) {
     if (!paired) return;
     const element = grid.current;
     const step = 4;
+    const cards = Array.from(element.children);
+    function setRows(card, height) {
+      const rows = String(Math.ceil(height / step));
+      if (card.style.getPropertyValue("--rows") !== rows) card.style.setProperty("--rows", rows);
+    }
+
+    // 首帧绘制前先批量读高度，再统一写入行数，避免等首次观察回调时卡片挤在一起。
+    const heights = cards.map(card => card.getBoundingClientRect().height);
+    element.style.gridAutoRows = step + "px";
+    cards.forEach((card, index) => setRows(card, heights[index]));
+
     const observer = new ResizeObserver(entries => {
       for (const { target, borderBoxSize } of entries) {
-        const height = borderBoxSize?.[0]?.blockSize ?? target.offsetHeight;
-        target.style.setProperty("--rows", Math.ceil(height / step));
+        setRows(target, borderBoxSize?.[0]?.blockSize ?? target.getBoundingClientRect().height);
       }
     });
-    element.style.gridAutoRows = step + "px";
-    for (const card of element.children) observer.observe(card);
+    for (const card of cards) observer.observe(card, { box: "border-box" });
     return () => {
       observer.disconnect();
       element.style.removeProperty("grid-auto-rows");
