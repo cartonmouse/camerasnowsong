@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 39 157 157">
+  <defs>
+    <path id="frame" d="M45 51.5C84 51 125 54 179 53.7Q184 53.6 183.6 59C182.4 94 185 136 184.8 178.5Q185 183 180 182.8C132 182 84 184.8 44 184Q39.4 184 39.6 179.5C39 133 42.5 103 40.7 56Q40.5 51.6 45 51.5Z"/>
+    <clipPath id="inside"><use href="#frame"/></clipPath>
+  </defs>
+  <use href="#frame" fill="#ab947b"/>
+  <g stroke="#301c12" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g clip-path="url(#inside)" stroke-width="4.8">
+      <path d="M133 117Q146 111 159 110M139 126Q149 122 160 122"/>
+      <circle fill="#ff9988" cx="129" cy="84" r="15.4"/>
+      <path fill="#ffce97" d="M129.9 95C139.4 107 150 131 149.4 151L148.5 191H32V81C48 67 69 70.6 89 72.4Q102 72.4 114 80.7"/>
+    </g>
+    <g fill="#301c12" stroke="none">
+      <circle cx="73.3" cy="104.9" r="3.6"/>
+      <circle cx="111.7" cy="105.2" r="3.6"/>
+    </g>
+    <path fill="#ffb791" stroke-width="4.1" d="M87 116.3C87 111.3 106.7 111.6 106.7 116.4C106.7 119.1 101.8 121.1 97.1 121.1C92.8 121.1 87 119.1 87 116.3Z"/>
+    <path stroke-width="4.2" d="M89.4 131.3Q97.3 134 105.4 130.9"/>
+    <use href="#frame" stroke-width="5.2"/>
+  </g>
+</svg>
