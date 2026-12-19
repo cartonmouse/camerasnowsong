@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { favoritesEnabled } from "../lib/features.js";
 import { getHeroCaption } from "../lib/heroCaption.js";
 import { layoutRows } from "../lib/layout.js";
 import { FavoriteButton } from "./Favorites.jsx";
@@ -76,7 +77,7 @@ export default function PhotoGrid({ photos, compact = false, onSelect }) {
             </small>
           </span>
         </button>
-        <FavoriteButton photo={photo} />
+        {favoritesEnabled && <FavoriteButton photo={photo} />}
       </div>
     );
   }
