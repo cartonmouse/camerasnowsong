@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { inlinePreviews } from "virtual:photo-previews";
+import { favoritesEnabled } from "../lib/features.js";
 import { FavoriteButton } from "./Favorites.jsx";
 import Icon from "./Icon.jsx";
 import { assetUrl, previewFor, useIdlePhoto } from "../lib/imageLoading.js";
@@ -84,7 +85,7 @@ export default function PhotoLightbox({ photo: initial, photos, onClose }) {
         </span>
         <button className="icon-button" aria-label="照片信息" title="照片信息" aria-expanded={details}
           aria-controls="details" onClick={() => setDetails(!details)}><Icon name="info" /></button>
-        <FavoriteButton photo={photo} />
+        {favoritesEnabled && <FavoriteButton photo={photo} />}
         <button className="icon-button" aria-label="关闭大图" title="关闭大图" onClick={onClose}><Icon name="close" /></button>
       </div>
       <div className="lightbox-panel" {...swipe} onClick={event => {
