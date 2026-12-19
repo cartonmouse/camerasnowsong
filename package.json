@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "vite --config vite.studio.js",
+    "build": "vite build && vite build --config vite.studio.js",
     "photos:sync": "node scripts/photo-sync.mjs",
     "photos:template": "node scripts/photo-sync.mjs --templates",
     "photos:clean": "node scripts/photo-sync.mjs --clean",
@@ -16,10 +16,11 @@
     "test:admin": "node scripts/admin-core.test.mjs && node scripts/admin-server.test.mjs && node scripts/admin-ui.test.mjs"
   },
   "dependencies": {
+    "@jsquash/webp": "1.5.0",
     "@vitejs/plugin-react": "latest",
-    "vite": "latest",
+    "exifr": "7.1.3",
     "react": "latest",
-    "react-dom": "latest"
-  },
-  "devDependencies": {}
+    "react-dom": "latest",
+    "vite": "latest"
+  }
 }
