@@ -138,8 +138,18 @@ export async function syncPhotoData({ projectRoot, createTemplates = false, clea
   }
 
   const dataPath = path.join(projectRoot, "src", "data", "photos.json");
+  const previous = await readFile(dataPath, "utf8").then(JSON.parse, error => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  });
   const homepage = await readHomepageConfig(photosRoot);
   const records = applyHomepageConfig(await collectPhotoRecords({ photosRoot }), homepage);
+  // 线上管理的作品没有本地原片。禁止用不完整的扫描结果替换现有清单。
+  const sources = new Set(records.map(photo => photo.src));
+  if (previous.some(photo => photo.managedOnline ||
+      (photo.src?.startsWith("/site-photos/") && !sources.has(photo.originalSrc)))) {
+    throw new Error("当前图库含线上管理的作品或缺少原片，已停止全量同步。请在 /admin/ 管理照片。");
+  }
   await writeFile(dataPath, `${JSON.stringify(records, null, 2)}\n`, "utf8");
   return { dataPath, records };
 }
