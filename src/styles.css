@@ -324,7 +324,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
   }
   .masthead nav [aria-current]::after { inset-inline: 24%; }
   .open-search, .saved-link { display: grid; place-items: center; min-height: 44px; width: 44px; color: var(--ink); }
-  .saved-link { margin-inline-end: -10px; }
+  .saved-link, .masthead:not(:has(.saved-link)) .open-search { margin-inline-end: -10px; }
   .open-search[aria-current] { color: var(--accent); }
   .search-field { display: none; grid-column: 1/-1; grid-row: 2; width: 100%; margin-block-end: 12px; }
   .open-search[aria-current] + .search-field { display: flex; }
@@ -452,7 +452,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .hero-meta .primary { min-height: 54px; }
 }
 @container (width < 105px) {
-  .photo-meta small { padding-inline-end: 23px; }
+  .photo-item:has(.favorite) .photo-meta small { padding-inline-end: 23px; }
   .photo-meta small span { display: none; }
   .photo-item .favorite {
     inset: auto -3px -4px auto; min-height: 26px; width: 26px; border: none; box-shadow: none;
