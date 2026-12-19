@@ -17,6 +17,9 @@ const coverIds = [
 ];
 
 export function getCoverPhotos(featured) {
+  const custom = featured.filter(photo => Number.isInteger(photo.coverOrder))
+    .sort((a, b) => a.coverOrder - b.coverOrder);
+  if (custom.length) return custom.slice(0, 5);
   const selected = coverIds.map(id => featured.find(photo => photo.id === id)).filter(Boolean);
   return selected.length ? selected : featured.slice(0, 5);
 }
@@ -30,7 +33,10 @@ export function withAlbumNumbers(photos) {
     const key = photo.album || photo.category;
     const number = (counts.get(key) || 0) + 1;
     counts.set(key, number);
-    return { ...photo, albumNumber: String(number).padStart(2, "0") };
+    const display = { ...photo, albumNumber: String(number).padStart(2, "0") };
+    // 小图保留原尺寸。只有一个有效宽度时，避免浏览器收到重复的 srcset 描述符。
+    if (display.thumbWidth === display.width) delete display.thumbWidth;
+    return display;
   });
 }
 
