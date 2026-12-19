@@ -41,3 +41,6 @@ public/photos/**/*.dng
 
 # Local git worktrees
 .worktrees/
+
+# 由现有发布图派生的本地缓存，仅当前清单引用的文件会进入构建产物
+.photo-previews/

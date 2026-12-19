@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { inlinePreviews } from "virtual:photo-previews";
 import Icon from "./Icon.jsx";
 import PhotoImage from "./PhotoImage.jsx";
 import { getHeroCaption } from "../lib/heroCaption.js";
 import { albumUrl } from "../lib/routes.js";
 import useSwipe from "../lib/useSwipe.js";
+import { useIdlePhoto } from "../lib/imageLoading.js";
 
 const focus = {
   "photo-bb8c9faa0d": "50% 50%",
@@ -15,14 +17,34 @@ const focus = {
 const coverWidth = { "photo-e60630339f": "58%", "photo-56cfc34e16": "64%" };
 
 export default function Hero({ photos, onSelect }) {
-  const [index, setIndex] = useState(0);
+  const frame = useRef(null);
+  const [requested, setRequested] = useState(0);
+  const [slide, setSlide] = useState({ index: 0, previous: null, ready: false });
+  const { index } = slide;
   const total = photos.length;
   const photo = photos[index];
   const { title, location } = getHeroCaption(photo);
   const album = photo.album || photo.category;
-  const previous = () => setIndex(i => (i + total - 1) % total);
-  const next = () => setIndex(i => (i + 1) % total);
+  const previous = () => setRequested(i => (i + total - 1) % total);
+  const next = () => setRequested(i => (i + 1) % total);
   const swipe = useSwipe(previous, next);
+  useIdlePhoto(total > 1 && slide.ready && requested === index && photos[(index + 1) % total].src, frame);
+
+  function reveal(i) {
+    if (i !== requested) return;
+    setSlide(current => ({
+      index: i, previous: current.index === i ? current.previous : current.index, ready: true
+    }));
+  }
+
+  // 有内嵌图时，即使新封面的网络请求一直挂起，也能翻页并同步图注。
+  useLayoutEffect(() => {
+    if (requested === index) return;
+    if (requested === slide.previous) reveal(requested);
+    else if (inlinePreviews[photos[requested].id]) {
+      setSlide({ index: requested, previous: index, ready: false });
+    }
+  }, [requested, index, slide.previous, photos]);
 
   return (
     <section className="hero" aria-label="封面作品" aria-roledescription="轮播图" {...swipe}
@@ -30,11 +52,11 @@ export default function Hero({ photos, onSelect }) {
         if (event.key === "ArrowLeft") previous();
         if (event.key === "ArrowRight") next();
       }}>
-      <button className="hero-frame" onClick={() => onSelect(photo, photos)} aria-label={`查看大图，${title}`}>
-        {photos.map((item, i) => (
+      <button ref={frame} className="hero-frame" onClick={() => onSelect(photo, photos)} aria-label={`查看大图，${title}`}>
+        {photos.map((item, i) => (i === index || i === requested || i === slide.previous) && (
           <span key={item.id} className={i === index ? "slide current" : "slide"}
             style={{ "--position": focus[item.id], "--cover-width": coverWidth[item.id] }}>
-            <PhotoImage photo={item} eager={i === index} decorative />
+            <PhotoImage photo={item} eager decorative onReady={() => reveal(i)} />
           </span>
         ))}
       </button>

@@ -266,6 +266,9 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .viewer-tools [aria-expanded=true] { background: var(--paper); color: var(--night); }
 .lightbox-panel { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; }
 .lightbox-panel img { width: auto; height: auto; max-height: 100%; object-fit: contain; outline-color: oklch(1 0 0 / .1); }
+.lightbox-panel > * { grid-area: 1 / 1; }
+.lightbox-panel .viewer-preview { width: 100%; height: 100%; outline: none; }
+.viewer-retry { z-index: 1; align-self: end; background: var(--night); padding: .75rem 1rem; }
 .lightbox-panel .image-error { background: var(--night); color: var(--paper); aspect-ratio: auto !important; }
 .viewer-bar { justify-content: space-between; min-height: 6.5rem; padding-block: 1.25rem; }
 .viewer-bar > div { flex: 1; text-align: center; }
