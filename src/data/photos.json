@@ -2228,7 +2228,9 @@
     "thumb": "/site-photos/albums/%E4%BA%BA%E6%96%87/photo-2d63da04b2-thumb.webp",
     "thumbWidth": 480,
     "thumbHeight": 720,
-    "publishStatus": "published"
+    "publishStatus": "published",
+    "hidden": true,
+    "managedOnline": true
   },
   {
     "id": "photo-4d564e5e33",
@@ -2256,7 +2258,9 @@
     "thumb": "/site-photos/albums/%E4%BA%BA%E6%96%87/photo-4d564e5e33-thumb.webp",
     "thumbWidth": 720,
     "thumbHeight": 480,
-    "publishStatus": "published"
+    "publishStatus": "published",
+    "hidden": true,
+    "managedOnline": true
   },
   {
     "id": "photo-adc0781756",
