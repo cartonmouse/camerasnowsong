@@ -1,3 +1,5 @@
+import { favoritesEnabled } from "./features.js";
+
 export function albumUrl(id) {
   return "#/portfolio/album/" + encodeURIComponent(id);
 }
@@ -12,5 +14,6 @@ export function readRoute(hash = window.location.hash) {
       return { page, view: "album", filter: "all" };
     }
   }
-  return { page: ["about", "search", "favorites"].includes(page) ? page : "home" };
+  if (page === "favorites" && favoritesEnabled) return { page };
+  return { page: ["about", "search"].includes(page) ? page : "home" };
 }
