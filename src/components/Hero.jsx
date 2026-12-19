@@ -1,33 +1,64 @@
+import { useState } from "react";
+import Icon from "./Icon.jsx";
 import PhotoImage from "./PhotoImage.jsx";
 import { getHeroCaption } from "../lib/heroCaption.js";
+import { albumUrl } from "../lib/routes.js";
+import useSwipe from "../lib/useSwipe.js";
 
-export default function Hero({ photo, onViewPortfolio }) {
-  const caption = getHeroCaption(photo);
-  const hasCaption = Boolean(caption.title || caption.location);
+const focus = {
+  "photo-bb8c9faa0d": "50% 50%",
+  "photo-e60630339f": "33% 13%",
+  "photo-56cfc34e16": "50% 35%",
+  "photo-a851814559": "38% 52%",
+  "photo-0dd9e963cd": "63% 71%"
+};
+const coverWidth = { "photo-e60630339f": "58%", "photo-56cfc34e16": "64%" };
+
+export default function Hero({ photos, onSelect }) {
+  const [index, setIndex] = useState(0);
+  const total = photos.length;
+  const photo = photos[index];
+  const { title, location } = getHeroCaption(photo);
+  const album = photo.album || photo.category;
+  const previous = () => setIndex(i => (i + total - 1) % total);
+  const next = () => setIndex(i => (i + 1) % total);
+  const swipe = useSwipe(previous, next);
 
   return (
-    <section className="hero">
+    <section className="hero" aria-label="封面作品" aria-roledescription="轮播图" {...swipe}
+      onKeyDown={event => {
+        if (event.key === "ArrowLeft") previous();
+        if (event.key === "ArrowRight") next();
+      }}>
+      <button className="hero-frame" onClick={() => onSelect(photo, photos)} aria-label={`查看大图，${title}`}>
+        {photos.map((item, i) => (
+          <span key={item.id} className={i === index ? "slide current" : "slide"}
+            style={{ "--position": focus[item.id], "--cover-width": coverWidth[item.id] }}>
+            <PhotoImage photo={item} eager={i === index} decorative />
+          </span>
+        ))}
+      </button>
       <div className="hero-copy">
-        <p className="eyebrow">个人摄影</p>
-        <h1>我来，我见，我按快门。</h1>
-        <p>
-          记录偶然遇见的光、人和时间。
-        </p>
-        <button className="primary-action" onClick={onViewPortfolio}>
-          查看作品
-        </button>
-      </div>
-      {photo ? (
-        <div className="hero-frame">
-          <PhotoImage photo={photo} />
-          {hasCaption ? (
-            <div className="hero-caption">
-              {caption.title ? <span>{caption.title}</span> : null}
-              {caption.location ? <span>{caption.location}</span> : null}
-            </div>
-          ) : null}
+        <div className="kicker">
+          <Icon name="film" />精选封面
+          {total > 1 && <span className="counter" role="img" aria-label={`第 ${index + 1} 张，共 ${total} 张`}>
+            {String(index + 1).padStart(2, "0")}
+            <span className="track"><span style={{ width: (index + 1) / total * 100 + "%" }} /></span>
+            {String(total).padStart(2, "0")}
+          </span>}
         </div>
-      ) : null}
+        <div aria-live="polite" aria-atomic="true">
+          <h1>{title}</h1>
+          <p>{[location || photo.albumTitle, photo.year].filter(Boolean).join("　/　")}</p>
+        </div>
+        <div className="hero-meta">
+          {album && <a className="primary" href={albumUrl(album)}>查看相册<Icon name="diagonal" /></a>}
+          {total > 1 && <div className="hero-controls">
+            <button className="round-button" onClick={previous} aria-label="上一张封面"><Icon name="previous" /></button>
+            <button className="round-button" onClick={next} aria-label="下一张封面"><Icon name="next" /></button>
+          </div>}
+        </div>
+      </div>
     </section>
   );
 }
